@@ -366,6 +366,10 @@ with width, depth and water level, lakes and landmarks, and optional OBJ tiles s
 any density for hero terrain as Nanite static meshes. Checked for format only; it has not yet been imported into
 an Unreal project.
 
+`docs/WORLD_CREATOR_PIPELINE.md` describes how a world could serve as the base for World Creator 4, which would add
+close-range erosion detail before Unreal: what to export, what World Creator 4 can import and automate, and the
+first test to run.
+
 ## 18. Tools and publishing
 
 | Tool | Purpose |
