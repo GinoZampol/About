@@ -1,0 +1,213 @@
+<!doctype html><meta charset="utf-8"><title>All innovation except the most recent one</title>
+<style>
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2);font-weight:100 900;font-stretch:50% 150%}
+html,body{margin:0;background:#24103A;overflow:hidden}
+svg{display:block;width:1080px;height:1920px}
+text{font-family:Anybody;font-weight:850}
+</style>
+<svg id="s" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* ---------- palette ---------- */
+const K='#24103A',W='#FFFFFF',T='#FF5A3C',Y='#FFC21A',S='#4DB8FF',P='#FF9CC2',G='#2FCB7E',L='#B9A0FF';
+
+/* ---------- timeline (120 bpm, seconds) ---------- */
+const E=[
+ {t:0,   w:'fire.',        q:'Too hot.',               bg:S},
+ {t:2,   w:'the wheel.',   q:'I have legs.',           bg:Y},
+ {t:3.5, w:'writing.',     q:'I’ll just|remember it.', bg:P},
+ {t:5,   w:'books.',       q:'Who has|the time?',      bg:G},
+ {t:6.5, w:'trains.',      q:'Too fast.',              bg:T},
+ {t:8,   w:'electricity.', q:'Candles work.',          bg:S},
+ {t:9,   w:'TV.',          q:'It rots|your brain.',    bg:Y},
+ {t:10,  w:'the internet.',q:'It’s a fad.',            bg:P},
+ {t:11,  w:'phones.',      q:'Just call me.',          bg:G},
+ {t:12,  w:'AI.',          q:'This time|it’s different.',bg:L},
+];
+const REVEAL=14,CODA=17.5,END=20;
+const H=[262,312,250,240,296,346,330,326,356,300,250];            // item heights
+const OX=[0,-10,16,-14,6,-6,-12,14,-6,4,0], RO=[0,0,1.6,-1.6,0,-2,1.4,-1.4,1.2,0,0];
+const base=[0];H.forEach((h,i)=>base.push(base[i]+h));
+
+/* ---------- maths ---------- */
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const out=k=>1-Math.pow(1-k,4),inn=k=>k*k*k,io=k=>k<.5?8*k**4:1-8*(1-k)**4;
+const back=(k,s=1.9)=>1+(s+1)*Math.pow(k-1,3)+s*Math.pow(k-1,2);
+const ring=(d,f=7,z=9)=>d<0?0:Math.exp(-z*d)*Math.cos(d*f*6.283);
+const g=(x,y,s,r,c,sy)=>`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(r||0).toFixed(2)}) scale(${s.toFixed(4)} ${(sy??s).toFixed(4)})">${c}</g>`;
+const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const EL=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const D=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const LN=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ---------- type: every word is stretched on the width axis to fit ---------- */
+const probe=document.createElementNS('http://www.w3.org/2000/svg','text');
+const cache={};
+function measure(s,wd){const k=s+wd;if(cache[k])return cache[k];const el=document.getElementById('probe');
+  el.textContent=s;el.style.fontVariationSettings=`"wdth" ${wd},"wght" 850`;return cache[k]=el.getComputedTextLength()/100}
+const fitC={};
+function fit(s,w,size,maxW=150){const k=[s,w,size,maxW]+'';if(fitC[k])return fitC[k];
+  let a=50,b=maxW;if(measure(s,b)*size<=w)return fitC[k]={size,wd:b};
+  if(measure(s,a)*size>w)return fitC[k]={size:w/measure(s,a),wd:a};
+  for(let i=0;i<14;i++){const m=(a+b)/2;measure(s,m)*size>w?b=m:a=m}
+  return fitC[k]={size,wd:+a.toFixed(2)}}
+const tx=(s,x,y,size,wd,f=K,e='')=>`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" fill="${f}" style="font-size:${size.toFixed(2)}px;font-variation-settings:'wdth' ${wd.toFixed(2)},'wght' 850" ${e}>${s}</text>`;
+
+/* ---------- the inventions: origin = middle of the base ---------- */
+const ITEM=[
+ t=>{const f=Math.sin(t*19)*7,h=Math.sin(t*13+1)*9;return D(`M-118 -52 C-150 -150 -78 -168 ${-74+f} -238 C-30 -214 -30 -180 -18 -168 C-8 -214 ${14+h} -246 ${36+h} -276 C52 -214 146 -168 118 -52 Z`,T)
+   +D(`M-74 -46 C-92 -108 -46 -120 ${-34+f*.6} -160 C-10 -140 -4 -124 4 -112 C18 -138 ${30-f*.4} -150 40 -172 C48 -128 96 -104 74 -46 Z`,Y)+EL(0,-60,34,38,W)
+   +g(0,-34,1,9,R(-160,-26,320,50,25,K)+C(136,-1,15,P))+g(0,-34,1,-9,R(-160,-26,320,50,25,K)+C(-136,-1,15,P))},
+ t=>C(0,-156,156,K)+C(0,-156,132,W)+C(0,-156,40,K)+LN('M-72 -232 L-50 -204 L-66 -182 M88 -122 L62 -108 L68 -82 M-88 -110 L-68 -98',K,9)+LN('M30 -262 L38 -238',K,9),
+ t=>{let s=R(-150,-250,300,250,34,W);const m=[[0,1,0,2],[2,0,1,0],[1,2,0]];m.forEach((r,j)=>r.forEach((k,i)=>{const x=-112+i*62,y=-206+j*66;
+   s+=k==0?D(`M${x} ${y} h34 l-17 20 z M${x+12} ${y+12} h10 v34 h-10z`,K):k==1?D(`M${x} ${y+4} v32 l20 -16 z M${x+14} ${y+15} h28 v10 h-28z`,K):D(`M${x} ${y} h20 l-10 14z M${x+6} ${y+8} h8 v36 h-8z M${x+24} ${y} h20 l-10 14z M${x+30} ${y+8} h8 v36 h-8z`,K)}));return s},
+ t=>{const b=(x,y,w,c)=>R(x,y,w,80,16,K)+D(`M${x+30} ${y+14} H${x+w} v52 H${x+30} a26 26 0 0 1 0 -52z`,W)+LN(`M${x+70} ${y+32} H${x+w-14} M${x+50} ${y+49} H${x+w-14}`,K,4)+R(x+44,y,34,14,0,c)+R(x+44,y+66,34,14,0,c);
+   return b(-190,-80,380,T)+g(0,0,1,0,b(-150,-160,330,Y))+b(-176,-240,320,P)},
+ t=>{const a=t*300;const wh=(x,r)=>g(x,-r,1,a,C(0,0,r,K)+C(0,0,r-13,W)+R(-5,-r+6,10,2*r-12,0,K)+R(-r+6,-5,2*r-12,10,0,K)+C(0,0,9,K));
+   return R(-205,-296,180,24,10,K)+R(-190,-280,150,230,8,K)+R(-164,-248,98,82,8,W)+R(-60,-206,250,130,40,K)+R(28,-206,18,130,0,Y)+R(100,-206,18,130,0,Y)
+   +D('M112 -200 L104 -296 H176 L168 -200z',K)+R(96,-296,88,22,8,W)+C(10,-206,30,K)+D('M190 -66 H224 L236 0 H176z',W)+R(-190,-84,390,30,8,K)+wh(-130,52)+wh(-10,38)+wh(84,38)},
+ t=>{const p=.75+.25*Math.sin(t*9);return D('M0 -346 C-82 -346 -126 -288 -126 -226 C-126 -162 -70 -150 -62 -92 H62 C70 -150 126 -162 126 -226 C126 -288 82 -346 0 -346Z',W)
+   +D('M0 -322 C-68 -322 -102 -274 -102 -226 C-102 -172 -54 -154 -44 -92 H44 C54 -154 102 -172 102 -226 C102 -274 68 -322 0 -322Z',Y)
+   +LN('M-26 -96 L-40 -204 L-16 -178 L0 -208 L16 -178 L40 -204 L26 -96',K,10)+R(-64,-98,128,26,10,K)+R(-58,-68,116,22,10,K)+R(-50,-42,100,42,16,K)+LN(`M-72 -262 C-64 -284 -48 -296 -34 -300`,W,11)},
+ t=>{const c=[W,Y,S,G,P,T,K];let b='';c.forEach((q,i)=>b+=R(-160+i*34.3,-292,35,182,0,q));const y=-292+((t*190)%182);
+   return LN('M-30 -320 L-150 -404 M30 -320 L150 -404',K,11)+C(-150,-404,14,W)+C(150,-404,14,W)+LN('M-120 -40 L-140 -8 M120 -40 L140 -8',K,20)+R(-200,-330,400,300,44,K)
+   +`<clipPath id="tv"><rect x="-160" y="-292" width="240" height="224" rx="34"/></clipPath><g clip-path="url(#tv)">${b}${R(-160,-110,240,46,0,K)}${R(-160,-104,80,40,0,W)}${R(-80,-104,80,40,0,T)}${R(-160,y,240,16,0,W,'opacity=".55"')}</g>`
+   +C(136,-250,26,W)+R(131,-272,10,24,3,K)+C(136,-184,26,W)+g(136,-184,1,60,R(-5,-22,10,24,3,K))+LN('M114 -124 H158 M114 -102 H158 M114 -80 H158',W,9)},
+ t=>{const a=t*1.4;let m='';for(let i=0;i<3;i++){const r=Math.abs(Math.cos(a+i*1.047))*62;m+=`<ellipse cx="0" cy="-206" rx="${r}" ry="62" fill="none" stroke="${G}" stroke-width="7"/>`}
+   return R(-180,-326,360,250,34,W)+R(-146,-296,292,184,20,K)+C(0,-206,62,'none',`stroke="${G}" stroke-width="7"`)+m+LN('M-58 -228 H58 M-58 -184 H58',G,7)
+   +C(142,-94,7,G)+R(-60,-78,120,26,0,K)+R(-196,-56,392,56,16,W)+LN('M-164 -36 H164 M-164 -18 H164',K,7)+D('M74 -178 l0 58 l14 -13 l10 22 l13 -6 l-10 -21 l19 -2z',W)},
+ t=>{const c=[Y,T,S,P,G,W,L,Y,T,W,G,S];let s=R(-100,-356,200,356,40,K)+R(-84,-326,168,280,18,'#4B2F6B');c.forEach((q,i)=>{s+=R(-70+(i%3)*50,-308+Math.floor(i/3)*56,40,40,12,q)});
+   return s+R(-76,-82,152,28,14,W)+R(-30,-342,60,9,4,W)+R(-34,-30,68,10,5,W)+C(20,-308,15,T)+tx('9',14,-302,18,80,W)},
+ (t,mood=0,look=0,shake=0)=>{const b=(t%2.3)<.1?.12:1,x=look*20+shake*26;
+   const eye=e=>mood?g(e+x,-168,1,0,D('M-34 -8 H34 V0 A34 36 0 0 1 -34 0Z',G)+LN(e<0?'M-38 -34 L34 -14':'M-34 -14 L38 -34',G,12)):g(e+x,-168,1,0,EL(0,0,26,34,G)+C(9,-11,9,W),b);
+   return R(-190,-210,44,110,18,K)+R(146,-210,44,110,18,K)+R(-164,-300,328,300,64,W)+R(-134,-232,268,196,46,K)+eye(-58)+eye(58)
+   +(mood?LN(`M${-34+x} -78 Q${x} -102 ${34+x} -78`,G,11):LN(`M${-32+x} -92 Q${x} -66 ${32+x} -92`,G,11))+D('M0 -292 Q5 -271 26 -266 Q5 -261 0 -240 Q-5 -261 -26 -266 Q-5 -271 0 -292Z',T)},
+ t=>R(-135,-250,270,250,22,K)+R(-150,-250,300,58,16,W)+tx('?',-46,-34,170,110,Y),
+];
+
+/* ---------- hats / hair, one per era. origin = centre of head (rx112 ry128) ---------- */
+const HAT=[
+ ()=>D('M-124 -20 C-160 -90 -138 -150 -96 -140 C-92 -188 -34 -186 -18 -160 C10 -196 66 -176 66 -146 C116 -160 146 -96 122 -24 C108 -70 88 -84 58 -80 C20 -60 -30 -92 -66 -76 C-96 -72 -112 -50 -124 -20Z',K),
+ ()=>D('M-124 40 C-164 -60 -142 -150 -96 -140 C-88 -186 -32 -190 -14 -162 C16 -196 70 -176 70 -146 C118 -156 146 -90 122 -10 C110 -64 90 -84 58 -80 C20 -60 -30 -92 -66 -76 C-96 -72 -108 -30 -124 40Z',K)+g(4,-150,1,-14,R(-92,-14,184,28,14,W)+C(-94,-14,20,W)+C(-94,14,20,W)+C(94,-14,20,W)+C(94,14,20,W)),
+ ()=>{let s=D('M-118 -30 C-124 -110 -70 -140 0 -138 C70 -140 124 -110 118 -30 C104 -76 70 -92 0 -92 C-70 -92 -104 -76 -118 -30Z',K);for(let i=0;i<9;i++){const a=(-168+i*19.5)*Math.PI/180;s+=g(Math.cos(a)*122,Math.sin(a)*104-34,1,-168+i*19.5+(i<4.5?60:120),EL(0,0,34,14,i%2?W:G))}return s},
+ ()=>D('M-122 0 C-130 -70 -106 -118 -70 -122 C-40 -96 40 -96 70 -122 C106 -118 130 -70 122 0 C108 -40 92 -62 60 -70 C20 -80 -20 -80 -60 -70 C-92 -62 -108 -40 -122 0Z',K),
+ ()=>R(-150,-104,300,30,15,K)+D('M-98 -96 L-106 -226 H106 L98 -96Z',K)+D('M-100 -132 L-98 -104 H98 L100 -132Z',W)+D('M-122 -76 H-88 V20 Q-92 46 -112 40Z',K)+D('M122 -76 H92 V20 Q96 46 112 40Z',K),
+ ()=>R(-152,-98,304,28,14,K)+D('M-106 -90 C-106 -230 106 -230 106 -90Z',K)+R(-106,-118,212,20,0,W),
+ ()=>D('M-160 -78 Q0 -116 168 -78 Q150 -62 0 -72 Q-150 -62 -160 -78Z',K)+D('M-104 -88 C-104 -170 -86 -216 -46 -208 Q0 -180 46 -208 C86 -216 104 -170 104 -88Z',K)+D('M-105 -118 Q0 -140 105 -118 L104 -90 Q0 -108 -104 -90Z',W),
+ ()=>D('M-114 -62 C-114 -180 114 -180 114 -62Z',K)+R(-190,-86,120,28,14,K)+D('M-46 -62 A46 40 0 0 1 46 -62Z',W)+C(0,-150,12,W),
+ ()=>D('M-120 -56 C-134 -196 134 -196 120 -56Z',K)+R(-126,-92,252,48,20,W)+LN('M-90 -82 V-56 M-54 -82 V-56 M-18 -82 V-56 M18 -82 V-56 M54 -82 V-56 M90 -82 V-56',K,7),
+ ()=>D('M-122 -10 C-140 -110 -98 -170 -20 -160 C30 -200 118 -166 120 -100 C126 -70 122 -40 120 -10 C108 -50 104 -70 90 -84 C40 -70 -30 -80 -60 -104 C-84 -90 -108 -60 -122 -10Z',K),
+];
+const FACE=[()=>'',x=>D(`M${-112} 30 C-104 170 104 170 112 30 C90 60 ${56+x} 50 ${30+x} 58 Q${x} 44 ${-30+x} 58 C${-56+x} 50 -90 60 -112 30Z`,K),()=>'',()=>'',()=>'',
+ x=>D(`M${x*1.4} 44 C${-20+x*1.4} 30 ${-50+x*1.4} 42 ${-74+x*1.4} 66 C${-40+x*1.4} 72 ${-14+x*1.4} 68 ${x*1.4} 58 C${14+x*1.4} 68 ${40+x*1.4} 72 ${74+x*1.4} 66 C${50+x*1.4} 42 ${20+x*1.4} 30 ${x*1.4} 44Z`,K),
+ ()=>'',()=>'',()=>'',
+ x=>`<g fill="none" stroke="${K}" stroke-width="9"><circle cx="${-44+x}" cy="-20" r="36"/><circle cx="${46+x}" cy="-20" r="36"/><path d="M${-8+x} -22 h18"/></g>`];
+
+/* ---------- the man: origin = feet ---------- */
+function man(t,era,{look,shake,sq,hmph}){
+  const x=look*22+shake*40,nx=look*30+shake*56,blink=((t+.4)%1.9)<.09;
+  const eye=e=>blink?LN(`M${e+x-15} -18 h30`,K,9):EL(e+x+look*5,-16,14,18,K)+D(`M${e+x-26} -44 h54 v20 h-54z`,W);      // half-lidded
+  const by=era==9?-16:0,brow=g(0,by,1,0,LN(`M${-78+x} ${-62+hmph*4} L${-20+x} ${-44+hmph*10} M${24+x} ${-44+hmph*10} L${82+x} ${-62+hmph*4}`,K,17));
+  const beard=era==1;
+  const mouth=LN(`M${-30+nx*.8} 82 Q${nx*.8} ${62} ${32+nx*.8} 84`,beard?W:K,11);
+  const nose=EL(nx*1.15,24,30,26,T);
+  const head=([0,1,2,9].includes(era)?D('M-121 -8 A121 134 0 0 1 121 -8Z',K):'')+EL(0,0,112,128,W)+C(-118+x*-.2,4,22,W)+C(118+x*-.2,4,22,W)+FACE[era](x)+eye(-44)+eye(46)+brow+mouth+nose+g(shake*10,0,1,0,HAT[era]());
+  const body=R(-74,-130,58,120,10,K)+R(16,-130,58,120,10,K)+D('M-92 0 V-14 Q-88 -34 -56 -34 H-10 V0Z',W)+D('M92 0 V-14 Q88 -34 56 -34 H10 V0Z',W)
+   +D('M-134 -96 C-150 -250 -140 -372 -62 -378 H62 C140 -372 150 -250 134 -96 Q0 -76 -134 -96Z',K)+R(-56,-398,112,40,14,T)
+   // crossed arms
+   +LN('M-136 -300 C-160 -236 -150 -206 -112 -204 L74 -246',W,74)+LN('M-136 -300 C-160 -236 -150 -206 -112 -204 L74 -246',K,58)
+   +LN('M136 -300 C160 -226 150 -196 112 -196 L-64 -238',W,74)+LN('M136 -300 C160 -226 150 -196 112 -196 L-64 -238',K,58)
+   +g(-84,-244,1,14,R(-36,-27,58,54,24,W))+g(100,-254,1,-14,D('M-8 -24 h30 a14 14 0 0 1 14 14 v20 a14 14 0 0 1 -14 14 h-30z',W));
+  return g(0,0,1+sq*.5,0,body+g(shake*5,-478+hmph*-6+sq*30,1,shake*5-hmph*4,head),1-sq);
+}
+/* offering hand: origin = palm surface, arm runs off to the right */
+const hand=c=>R(60,2,1500,104,0,K)+R(40,-8,58,124,14,c)+D('M60 8 H-70 Q-128 6 -132 24 Q-128 44 -84 46 H-60 Q-72 66 -40 76 Q-20 98 60 98Z',W)+LN('M-60 46 H-14 M-38 74 H-4',K,6);
+
+function bubble(s,tipx,tipy,x,y,k){ if(k<=0)return'';
+  const L=s.split('|'),fs=L.map(l=>fit(l,430,66,96)),z=Math.min(...fs.map(f=>f.size)),wd=Math.min(...fs.map(f=>f.wd));
+  const bw=Math.max(...L.map(l=>measure(l,wd)*z))+68,bh=52+L.length*62;
+  return g(tipx,tipy,k,(1-k)*-14,g(x-tipx,y-tipy,1,0,D(`M34 ${bh-24} L${tipx-x} ${tipy-y} L112 ${bh-8}Z`,W)+R(0,0,bw,bh,44,W)+L.map((l,i)=>tx(l,34,74+i*62,z,wd)).join('')))}
+
+/* ---------- headline ---------- */
+const X0=70,WD=880;
+function lay(){ // A: justified block on top.  B: narrow column on the left
+  const l1=fit('I support all',WD,142),l2=fit('innovation except',WD,160);
+  const at=(line,word,f)=>X0+(measure(line,f.wd)-measure(word,f.wd))*f.size,b=(s,z)=>fit(s,430,z);
+  return {A:{sup:[X0,276,l1],all:[at('I support all','all',l1),276,l1],inn:[X0,430,l2],exc:[at('innovation except','except',l2),430,l2]},
+   B:{sup:[X0,400,b('I support',128)],all:[X0,572,b('all',178)],inn:[X0,712,b('innovation',150)],exc:[X0,840,b('except',138)],w:[['the most',1022,b('the most',158)],['recent',1160,b('recent',150)],['one.',1322,b('one.',190)]]}}
+}
+let LAY;
+function head(t){
+  LAY=LAY||lay();const k=t<CODA?io(seg(t,REVEAL-.05,REVEAL+.28)):0;
+  let s='';const M={sup:'I support',all:'all',inn:'innovation',exc:'except'};
+  for(const i in M){const a=LAY.A[i],b=LAY.B[i];s+=tx(M[i],mix(a[0],b[0],k),mix(a[1],b[1],k),mix(a[2].size,b[2].size,k),mix(a[2].wd,b[2].wd,k))}
+  const slam=(str,x,y,f,d)=>{if(d<0)return'';const z=1+.09*Math.exp(-d*18)*Math.cos(d*20);return g(x,y,z,0,tx(str,0,0,f.size,f.wd))};
+  if(t<REVEAL){let i=0;E.forEach((e,j)=>{if(t>=e.t)i=j});s+=slam(E[i].w,X0,646,fit(E[i].w,WD,216),i?t-E[i].t:t+1)}
+  else if(t<CODA)LAY.B.w.forEach((w,j)=>s+=slam(w[0],X0,w[1],w[2],t-REVEAL-.25-j*.25));
+  else if(t>=CODA)s+=slam('whatever’s next.',X0,646,fit('whatever’s next.',WD,216),t-CODA);
+  const gone=t<CODA?inn(seg(t,CODA-.32,CODA-.1)):0;           // column clears before the last hit
+  return gone?g(-620*gone,0,1,0,s):s}
+
+/* ---------- frame ---------- */
+function render(t){
+  const stops=[...E.map(e=>e.t),CODA];                       // moments when something slams under him
+  let n=0;stops.forEach((b,j)=>{if(t>=b)n=j});               // n = items already... index of current offer
+  const nx=stops[n+1]??99,lift=seg(t,nx-.24,nx),since=t-stops[n];
+  const inCoda=t>=CODA;
+  // feet height
+  const up=out(seg(t,nx-.24,nx-.08)),feet=base[n]+(lift>0?up*(H[n]+46)-46*inn(seg(t,nx-.08,nx)):0);
+  const sq=n?.2*ring(since,3.2,9):0;
+  // camera
+  const camH=mix(base[n],base[n+1]??base[n],out(seg(t,nx-.24,nx-.04)));
+  const kR=t<CODA-.4?io(seg(t,REVEAL,REVEAL+.56)):1-io(seg(t,CODA-.32,CODA+.02));
+  const zB=.462+.012*seg(t,REVEAL+.7,CODA-.4),kC=io(seg(t,CODA-.32,CODA+.02));
+  const sA=mix(1,.9,kC),fyA=mix(1372,1262,kC);
+  const s=Math.exp(mix(Math.log(sA),Math.log(zB),kR)),fx=mix(312,728,kR),fy=mix(fyA,1822-zB*camH,kR);
+  const shk=n?ring(since,9,12)*13:0;
+  const X=wx=>fx+s*wx,Yy=wy=>fy-s*(wy-camH)+shk;
+  let o='';
+  // background: colour wipes out from the point of impact
+  const bgs=[...E.map(e=>[e.t,e.bg]),[REVEAL,S],[CODA,T]];let bi=0;bgs.forEach((b,j)=>{if(t>=b[0])bi=j});
+  const col=bgs[bi][1],prev=(bgs[bi-1]||bgs[0])[1],bk=bi?out(seg(t,bgs[bi][0],bgs[bi][0]+.38)):1;
+  o+=R(0,0,1080,1920,0,prev);o+=bk<1?C(X(0),Yy(camH),bk*1750,col):R(0,0,1080,1920,0,col);
+  // ground
+  const gy=Yy(0);if(gy<1930)o+=R(-50,gy-6,1180,1200,0,K);
+  // tower
+  const sway=i=>Math.sin(t*2.1+i*.35)*i*i*.32*kR;
+  for(let i=0;i<=n;i++){
+    const last=i==n,off=last&&nx<99?lift:0,ent=n==0&&i==0?1:back(seg(t,stops[i]+.02,stops[i]+.27),1.2);
+    let c;
+    if(last){                                                 // being offered / sliding under
+      const hx=434,hy=base[n]+(inCoda?-250:112),off0=mix(860,0,ent);
+      const wobble=ring(since-.2,2.5,7)*3;
+      const px=mix(hx+off0,OX[i],inn(lift)),py=mix(hy,base[i],inn(lift));
+      const hOut=inn(seg(t,nx-.2,nx-.02))*760;
+      const hand0=g(X(hx+off0+hOut),Yy(hy)+s*2,s,0,hand([T,P,S,W,Y,P,G,Y,T,T,W][i]));
+      const itm=g(X(px),Yy(py),s,wobble*(1-lift)+RO[i]*lift,i==9?ITEM[9](t,0,-.7):ITEM[i](t));
+      o+=itm+hand0;
+    }else{
+      const sh=n-i<3?1-sq*.35/(n-i):1;
+      const robot=i==9;const d=t-CODA;
+      c=robot?ITEM[9](t,d>.45?1:0,d>.25?1:-.2,d>1.0?Math.sin((d-1.0)*17)*Math.exp(-(d-1.0)*1.6):0):ITEM[i](t);
+      o+=g(X(OX[i]+sway(i)),Yy(base[i]),s,RO[i]+sway(i)*.03,c,s*sh);
+    }
+  }
+  // man
+  const era=Math.min(n,9),q0=n==0?.75:.34,d=since-q0;
+  let shake=d>0&&lift==0?Math.sin(d*15.5)*Math.exp(-d*2.6):0;
+  if(t>REVEAL+1.3)shake=Math.sin((t-REVEAL-1.3)*13)*Math.exp(-(t-REVEAL-1.3)*1.7)*(t<CODA-.3?1:0);
+  if(inCoda)shake=since>1.0?Math.sin((since-1)*17)*Math.exp(-(since-1)*1.6):0;
+  const look=mix(n?-.1:1,1,out(seg(since,.14,.3)))*(1-lift);
+  const air=lift>0?-.1*Math.sin(lift*3.14):0;
+  o+=g(X(sway(n)*1.02),Yy(feet)+4*s,s,sway(n)*.03,man(t,era,{look,shake,sq:sq+air,hmph:seg(since,.3,.45)*(1-lift)}));
+  // speech
+  if(t<REVEAL-.05){const k=back(seg(since,n?.16:.12,n?.32:.3),2.2)*(1-seg(t,nx-.14,nx-.04))*(1-seg(t,REVEAL-.14,REVEAL-.06));o+=bubble(E[n].q,434,892,496,E[n].q.includes('|')?700:748,k)}
+  if(inCoda)o+=bubble('This time|it’s different.',474,1322,540,1010,back(seg(since,.62,.8),2.2));
+  o+=head(t);
+  document.getElementById('s').innerHTML=`<text id="probe" x="0" y="-500" style="font-size:100px"></text>`+o;
+}
+window.DUR=END;
+window.ready=document.fonts.load('850 100px Anybody').then(()=>{document.getElementById('s').innerHTML='<text id="probe" x="0" y="-500" style="font-size:100px"></text>';render(+(new URLSearchParams(location.search).get('t')||0));
+ if(!navigator.webdriver){const t0=performance.now();(function f(){render(((performance.now()-t0)/1000)%END);requestAnimationFrame(f)})()}});
+</script>
